@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:provider/provider.dart';
 import '../controllers/chat_controller.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/typing_indicator.dart';
@@ -12,20 +12,22 @@ class ChatPage extends StatefulWidget {
 }
 
 class _ChatPageState extends State<ChatPage> {
-  final ChatController c = Get.find<ChatController>();
-  final TextEditingController inputCtrl = TextEditingController();
-  final ScrollController scrollCtrl = ScrollController();
+  final TextEditingController _inputCtrl = TextEditingController();
+  final ScrollController _scrollCtrl = ScrollController();
+  late final ChatController _chatController;
 
   void _tryScroll() {
     if (!mounted) return;
-    if (c.shouldScrollToBottom) {
+    if (_chatController.shouldScrollToBottom) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        scrollCtrl.animateTo(
-          scrollCtrl.position.maxScrollExtent + 120,
-          duration: const Duration(milliseconds: 350),
-          curve: Curves.easeOut,
-        );
-        c.markScrolled();
+        if (_scrollCtrl.hasClients) {
+          _scrollCtrl.animateTo(
+            _scrollCtrl.position.maxScrollExtent,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOut,
+          );
+          _chatController.markScrolled();
+        }
       });
     }
   }
@@ -33,15 +35,23 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void initState() {
     super.initState();
-    c.messages.listen((_) => _tryScroll());
-    c.isTyping.listen((_) => _tryScroll());
+    _chatController = context.read<ChatController>();
+    _chatController.addListener(_tryScroll);
+  }
+
+  @override
+  void dispose() {
+    _chatController.removeListener(_tryScroll);
+    _inputCtrl.dispose();
+    _scrollCtrl.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final controller = context.watch<ChatController>();
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      //extendBody: true,
       appBar: AppBar(
         centerTitle: true,
         title: const Text('Your Friendly Chatbot 🐛'),
@@ -49,7 +59,7 @@ class _ChatPageState extends State<ChatPage> {
           IconButton(
             tooltip: 'Clear chat',
             icon: const Icon(Icons.delete_outline),
-            onPressed: c.clearChat,
+            onPressed: controller.clearChat,
           ),
         ],
       ),
@@ -65,34 +75,30 @@ class _ChatPageState extends State<ChatPage> {
           child: Column(
             children: [
               Expanded(
-                child: Obx(
-                  () => ListView.builder(
-                    controller: scrollCtrl,
-                    padding: const EdgeInsets.only(top: 10, bottom: 10),
-                    itemCount: c.messages.length + (c.isTyping.value ? 1 : 0),
-                    itemBuilder: (ctx, i) {
-                      if (i < c.messages.length) {
-                        final m = c.messages[i];
-                        return MessageBubble(text: m.text, isUser: m.isUser);
-                      } else {
-                        // typing row
-                        return const Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          child: TypingIndicator(),
-                        );
-                      }
-                    },
-                  ),
+                child: ListView.builder(
+                  controller: _scrollCtrl,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  itemCount: controller.messages.length +
+                      (controller.isTyping ? 1 : 0),
+                  itemBuilder: (ctx, i) {
+                    if (i < controller.messages.length) {
+                      final m = controller.messages[i];
+                      return MessageBubble(text: m.text, isUser: m.isUser);
+                    } else {
+                      return const Padding(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        child: TypingIndicator(),
+                      );
+                    }
+                  },
                 ),
               ),
               _InputBar(
-                controller: inputCtrl,
+                controller: _inputCtrl,
                 onSend: (t) {
-                  c.sendMessage(t);
-                  inputCtrl.clear();
+                  controller.sendMessage(t);
+                  _inputCtrl.clear();
                 },
               ),
             ],
@@ -117,14 +123,14 @@ class _InputBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: scheme.surface.withOpacity(0.7),
-          borderRadius: BorderRadius.circular(16),
+          color: scheme.surface.withOpacity(0.8),
+          borderRadius: BorderRadius.circular(24),
           border: Border.all(color: scheme.outlineVariant.withOpacity(0.3)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.06),
               blurRadius: 12,
-              offset: const Offset(0, 6),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -134,7 +140,7 @@ class _InputBar extends StatelessWidget {
               child: TextField(
                 controller: controller,
                 minLines: 1,
-                maxLines: 6,
+                maxLines: 5,
                 textInputAction: TextInputAction.newline,
                 decoration: const InputDecoration(
                   hintText: 'Type your message...',
@@ -147,9 +153,12 @@ class _InputBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            FilledButton.icon(
-              icon: const Icon(Icons.send_rounded, size: 18),
-              label: const Text('Send'),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                shape: const CircleBorder(),
+                padding: const EdgeInsets.all(12),
+              ),
+              child: const Icon(Icons.send_rounded, size: 20),
               onPressed: () {
                 final t = controller.text.trim();
                 if (t.isNotEmpty) onSend(t);

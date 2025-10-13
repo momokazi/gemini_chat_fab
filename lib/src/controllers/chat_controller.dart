@@ -1,40 +1,38 @@
 import 'dart:async';
-import 'package:get/get.dart';
+import 'package:flutter/foundation.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import '../models/message.dart';
 
-class ChatController extends GetxController {
+class ChatController extends ChangeNotifier {
   final String apiKey;
   ChatController({required this.apiKey});
 
-  final messages = <Message>[].obs;
-  final isTyping = false.obs;
+  final List<Message> _messages = [];
+  bool _isTyping = false;
+  bool _shouldScrollToBottom = true;
 
-  final promptControllerText = ''.obs;
+  List<Message> get messages => List.unmodifiable(_messages);
+  bool get isTyping => _isTyping;
+  bool get shouldScrollToBottom => _shouldScrollToBottom;
 
-  final _scrollToBottom = true.obs;
+  void markScrolled() => _shouldScrollToBottom = false;
 
-  ChatSession? _chat;
   late final GenerativeModel _model;
+  ChatSession? _chat;
 
-  bool get shouldScrollToBottom => _scrollToBottom.value;
-  void markScrolled() => _scrollToBottom.value = false;
-
-  @override
-  void onInit() {
-    super.onInit();
-
+  void initialize() {
     if (apiKey.isEmpty) {
-      messages.add(
+      _messages.add(
         Message(
           id: 'sys-no-key',
-          text:
-              'Error: The Gemini API key provided during initialization is empty.',
+          text: 'Error: The Gemini API key provided is empty.',
           isUser: false,
         ),
       );
-      return; // Stop initialization if no key
+      notifyListeners();
+      return;
     }
+
     _model = GenerativeModel(
       model: 'gemini-2.5-flash',
       apiKey: apiKey,
@@ -47,77 +45,72 @@ class ChatController extends GetxController {
     );
     _chat = _model.startChat(
       history: [
-        Content.text(
-          "You are a helpful, concise assistant. Use markdown for structure when helpful.",
-        ),
+        Content.text("You are a helpful, concise assistant."),
       ],
     );
 
-    messages.add(
+    _messages.add(
       Message(
         id: 'welcome',
-        text:
-            "Hi! I'm Gemini. Ask me anything—I'll respond with helpful answers. ✨",
+        text: "Hi! I'm Gemini. How can I help you today? ✨",
         isUser: false,
       ),
     );
+    notifyListeners();
   }
 
   Future<void> sendMessage(String text) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty || _chat == null) return;
 
-    // Add user message
     final userMsg = Message(
       id: 'u-${DateTime.now().microsecondsSinceEpoch}',
       text: trimmed,
       isUser: true,
     );
-    messages.add(userMsg);
+    _messages.add(userMsg);
 
-    // Prepare assistant placeholder for streaming
     final botId = 'b-${DateTime.now().microsecondsSinceEpoch}';
     var botMsg = Message(id: botId, text: '', isUser: false);
-    messages.add(botMsg);
-    isTyping.value = true;
-    _scrollToBottom.value = true;
+    _messages.add(botMsg);
+
+    _isTyping = true;
+    _shouldScrollToBottom = true;
+    notifyListeners();
 
     try {
-      // Stream tokens
       final stream = _chat!.sendMessageStream(Content.text(trimmed));
       final buffer = StringBuffer();
       await for (final chunk in stream) {
         final partText = chunk.text;
         if (partText != null && partText.isNotEmpty) {
           buffer.write(partText);
-          // Update last bot message
-          final idx = messages.indexWhere((m) => m.id == botId);
+          final idx = _messages.indexWhere((m) => m.id == botId);
           if (idx != -1) {
-            botMsg = botMsg.copyWith(text: buffer.toString());
-            messages[idx] = botMsg;
-            messages.refresh();
-            _scrollToBottom.value = true;
+            _messages[idx] = botMsg.copyWith(text: buffer.toString());
+            _shouldScrollToBottom = true;
+            notifyListeners();
           }
         }
       }
     } catch (e) {
-      // Show error in the placeholder message
-      final idx = messages.indexWhere((m) => m.id == botId);
+      final idx = _messages.indexWhere((m) => m.id == botId);
       if (idx != -1) {
-        messages[idx] = messages[idx].copyWith(
+        _messages[idx] = _messages[idx].copyWith(
           text:
-              'Sorry, I ran into an error processing that. Try again.\n\nDetails: $e',
+              'Sorry, an error occurred. Please try again.\n\nDetails: $e',
         );
       }
     } finally {
-      isTyping.value = false;
-      _scrollToBottom.value = true;
+      _isTyping = false;
+      _shouldScrollToBottom = true;
+      notifyListeners();
     }
   }
 
   void clearChat() {
-    messages.clear();
-    messages.add(
+    _messages.clear();
+    _messages.add(
       Message(
         id: 'cleared',
         text: 'Chat cleared. How can I help next?',
@@ -125,5 +118,6 @@ class ChatController extends GetxController {
       ),
     );
     _chat = _model.startChat();
+    notifyListeners();
   }
 }
