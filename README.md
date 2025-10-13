@@ -16,3 +16,11 @@ Add this to your app's `pubspec.yaml` file:
 ```yaml
 dependencies:
   gemini_chat_fab: ^1.0.0 # Use the latest version
+```
+
+## Usage
+Simply place the GeminiChatFab widget in the floatingActionButton property of your Scaffold.
+### Make sure to provide your API key when running the app:
+```
+flutter run --dart-define=GEMINI_API_KEY=YOUR_KEY_HERE
+```
