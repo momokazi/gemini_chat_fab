@@ -4,15 +4,15 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 import '../models/message.dart';
 
 class ChatController extends GetxController {
-  final String apiKey; // <-- Add this
-  ChatController({required this.apiKey}); // <-- Add constructor
+  final String apiKey;
+  ChatController({required this.apiKey});
 
   final messages = <Message>[].obs;
   final isTyping = false.obs;
 
   final promptControllerText = ''.obs;
 
-  final _scrollToBottom = true.obs; // signal for UI to scroll
+  final _scrollToBottom = true.obs;
 
   ChatSession? _chat;
   late final GenerativeModel _model;
@@ -23,7 +23,7 @@ class ChatController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    // The API key is now passed via the constructor
+
     if (apiKey.isEmpty) {
       messages.add(
         Message(
@@ -36,7 +36,7 @@ class ChatController extends GetxController {
       return; // Stop initialization if no key
     }
     _model = GenerativeModel(
-      model: 'gemini-2.5-flash', // Updated to a more recent model
+      model: 'gemini-2.5-flash',
       apiKey: apiKey,
       generationConfig: GenerationConfig(
         temperature: 0.6,
