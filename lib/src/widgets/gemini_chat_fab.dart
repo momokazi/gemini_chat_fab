@@ -3,9 +3,15 @@ import 'package:provider/provider.dart';
 import '../controllers/chat_controller.dart';
 import '../views/chat_page.dart';
 
+/// A floating action button that launches the Gemini chat interface.
+///
+/// Place this in the `floatingActionButton` property of a `Scaffold`.
+/// Requires a [apiKey] for the Gemini API.
 class GeminiChatFab extends StatelessWidget {
+  /// The API key for the Google Gemini model, obtained from Google AI Studio.
   final String apiKey;
 
+  /// Creates a `GeminiChatFab` widget.
   const GeminiChatFab({
     super.key,
     required this.apiKey,
@@ -20,6 +26,8 @@ class GeminiChatFab extends StatelessWidget {
         showModalBottomSheet(
           context: context,
           isScrollControlled: true,
+          // The provider is scoped to the modal sheet, so the chat state
+          // is self-contained and disposed when the sheet is closed.
           builder: (modalContext) => ChangeNotifierProvider(
             create: (_) => ChatController(apiKey: apiKey)..initialize(),
             child: const FractionallySizedBox(

@@ -3,23 +3,42 @@ import 'package:flutter/foundation.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import '../models/message.dart';
 
+/// Manages the state and logic for the chat interface.
+///
+/// This includes handling messages, interacting with the Gemini API,
+/// and notifying listeners of state changes.
 class ChatController extends ChangeNotifier {
+  /// The API key for the Google Gemini model.
   final String apiKey;
+
+  /// Creates an instance of `ChatController`.
+  ///
+  /// Requires an [apiKey] to communicate with the Gemini service.
   ChatController({required this.apiKey});
 
   final List<Message> _messages = [];
   bool _isTyping = false;
   bool _shouldScrollToBottom = true;
 
+  /// The unmodifiable list of messages in the current chat session.
   List<Message> get messages => List.unmodifiable(_messages);
+
+  /// A flag indicating if the model is currently generating a response.
   bool get isTyping => _isTyping;
+
+  /// A flag used by the UI to determine if it should auto-scroll to the bottom.
   bool get shouldScrollToBottom => _shouldScrollToBottom;
 
+  /// Marks that the UI has scrolled, preventing further auto-scrolling
+  /// until a new message is added.
   void markScrolled() => _shouldScrollToBottom = false;
 
   late final GenerativeModel _model;
   ChatSession? _chat;
 
+  /// Initializes the chat service, model, and the initial welcome message.
+  ///
+  /// Must be called before the chat UI is displayed.
   void initialize() {
     if (apiKey.isEmpty) {
       _messages.add(
@@ -34,7 +53,7 @@ class ChatController extends ChangeNotifier {
     }
 
     _model = GenerativeModel(
-      model: 'gemini-2.5-flash',
+      model: 'gemini-1.5-flash',
       apiKey: apiKey,
       generationConfig: GenerationConfig(
         temperature: 0.6,
@@ -59,6 +78,7 @@ class ChatController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Sends a user message to the Gemini API and streams the response.
   Future<void> sendMessage(String text) async {
     final trimmed = text.trim();
     if (trimmed.isEmpty || _chat == null) return;
@@ -97,8 +117,7 @@ class ChatController extends ChangeNotifier {
       final idx = _messages.indexWhere((m) => m.id == botId);
       if (idx != -1) {
         _messages[idx] = _messages[idx].copyWith(
-          text:
-              'Sorry, an error occurred. Please try again.\n\nDetails: $e',
+          text: 'Sorry, an error occurred. Please try again.\n\nDetails: $e',
         );
       }
     } finally {
@@ -108,6 +127,7 @@ class ChatController extends ChangeNotifier {
     }
   }
 
+  /// Clears all messages from the chat and starts a new session.
   void clearChat() {
     _messages.clear();
     _messages.add(
