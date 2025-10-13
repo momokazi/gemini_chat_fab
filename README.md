@@ -24,3 +24,12 @@ Simply place the GeminiChatFab widget in the floatingActionButton property of yo
 ```
 flutter run --dart-define=GEMINI_API_KEY=YOUR_KEY_HERE
 ```
+## Flow
+Add this in your file.
+```
+geminiApiKey = String.fromEnvironment('GEMINI_API_KEY');
+```
+Then simply add
+```
+floatingActionButton: const GeminiChatFab(apiKey: geminiApiKey)
+```
