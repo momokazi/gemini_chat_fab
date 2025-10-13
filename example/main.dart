@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:gemini_chat_fab/gemini_chat_fab.dart'; // <-- Import your package
+// Import your package!
+import 'package:gemini_chat_fab/gemini_chat_fab.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  // Initialize the package with the API key
+  // Initialize the package with your API key
   GeminiChat.init(apiKey: 'YOUR_GEMINI_API_KEY_HERE');
   runApp(const MyApp());
 }
@@ -14,9 +15,10 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'My Awesome App',
+      title: 'Gemini Chat FAB Demo',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blueAccent),
         useMaterial3: true,
       ),
       home: const MyHomePage(),
@@ -31,12 +33,12 @@ class MyHomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('My App Homepage'),
+        title: const Text('Package Demo'),
       ),
       body: const Center(
-        child: Text('Welcome to my application!'),
+        child: Text('Press the FAB to start a chat!'),
       ),
-      // Use the widget from your package here!
+      // Use the widget from your package here! ✅
       floatingActionButton: const GeminiChatFab(),
     );
   }
