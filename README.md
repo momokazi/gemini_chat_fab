@@ -1,25 +1,18 @@
-# 🤖 Gemini Chat FAB
+# Gemini Chat FAB
 
-A **plug-and-play Gemini AI chat assistant** for Flutter apps.  
-Just add the floating button widget, provide your Gemini API key, and you have a fully functional chat assistant — no backend, no setup.
+A Flutter package that adds a pre-built Floating Action Button to your app, launching a beautiful and fully functional chat interface powered by the Google Gemini API.
 
----
+## Features
 
-## ✨ Features
+- ✅ Simple, one-line installation.
+- 💬 Streaming responses for a real-time feel.
+- 🎨 Adapts to your app's theme.
+- 🚀 Lightweight and dependency-free.
 
-- 🚀 Plug-and-play — add one widget and you’re done  
-- 💬 Real-time AI chat powered by Gemini  
-- 🎨 Modern Material 3 chat UI  
-- ⚙️ Minimal setup, no backend required  
-- 🌓 Dark/light theme adaptive  
-- 🧠 Fully customizable FAB and bot name  
+## Installation
 
----
-
-## 🧩 Installation
-
-Add the package to your `pubspec.yaml`:
+Add this to your app's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  gemini_fab_chat: ^1.0.0
+  gemini_chat_fab: ^1.0.0 # Use the latest version
