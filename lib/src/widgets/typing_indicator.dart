@@ -50,9 +50,9 @@ class _TypingIndicatorState extends State<TypingIndicator>
     return Row(
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        _dot(_a1, c.withOpacity(0.9)),
-        _dot(_a2, c.withOpacity(0.7)),
-        _dot(_a3, c.withOpacity(0.5)),
+        _dot(_a1, c.withAlpha(230)), // 255 * 0.9 = 229.5 -> 230
+        _dot(_a2, c.withAlpha(179)), // 255 * 0.7 = 178.5 -> 179
+        _dot(_a3, c.withAlpha(128)), // 255 * 0.5 = 127.5 -> 128
       ],
     );
   }

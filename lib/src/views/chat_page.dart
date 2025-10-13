@@ -123,12 +123,12 @@ class _InputBar extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: scheme.surface.withOpacity(0.8),
+          color: scheme.surface.withAlpha(204),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: scheme.outlineVariant.withOpacity(0.3)),
+          border: Border.all(color: scheme.outlineVariant.withAlpha(77)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withAlpha(15),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
