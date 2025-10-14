@@ -32,11 +32,12 @@ class MyHomePage extends StatelessWidget {
     if (geminiApiKey.isEmpty) {
       return const Scaffold(
         body: Center(
-          child: Text('Add --dart-define=GEMINI_API_KEY=YOUR_KEY to your run command.'),
+          child: Text(
+              'Add --dart-define=GEMINI_API_KEY=YOUR_KEY to your run command.'),
         ),
       );
     }
-    
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Package Demo App'),
@@ -54,6 +55,7 @@ class MyHomePage extends StatelessWidget {
       // Use the widget from your package here! ✅
       floatingActionButton: const GeminiChatFab(
         apiKey: geminiApiKey,
+        systemPrompt: "You are a gaming expert assistant.",
       ),
     );
   }
