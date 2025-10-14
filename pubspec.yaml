@@ -1,6 +1,6 @@
 name: gemini_chat_fab
 description: A plug-and-play floating Gemini AI chat assistant for Flutter apps.
-version: 1.0.2
+version: 1.1.0
 homepage: https://github.com/momokazi/gemini_chat_fab
 repository: https://github.com/momokazi/gemini_chat_fab
 issue_tracker: https://github.com/momokazi/gemini_chat_fab/issues
