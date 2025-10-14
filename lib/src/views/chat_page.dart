@@ -54,7 +54,7 @@ class _ChatPageState extends State<ChatPage> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: const Text('Your Friendly Chatbot 🐛'),
+        title: const Text('Your Personal Assistant 💬'),
         actions: [
           IconButton(
             tooltip: 'Clear chat',

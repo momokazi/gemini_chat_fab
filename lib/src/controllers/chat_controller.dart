@@ -11,10 +11,19 @@ class ChatController extends ChangeNotifier {
   /// The API key for the Google Gemini model.
   final String apiKey;
 
+  /// The initial instruction that defines the chatbot's role.
+  final String? systemPrompt;
+
+  /// A sensible default prompt if none is provided.
+  static const _defaultPrompt = "You are a helpful, concise assistant.";
+
   /// Creates an instance of `ChatController`.
   ///
   /// Requires an [apiKey] to communicate with the Gemini service.
-  ChatController({required this.apiKey});
+  ChatController({
+    required this.apiKey,
+    this.systemPrompt,
+  });
 
   final List<Message> _messages = [];
   bool _isTyping = false;
@@ -64,7 +73,7 @@ class ChatController extends ChangeNotifier {
     );
     _chat = _model.startChat(
       history: [
-        Content.text("You are a helpful, concise assistant."),
+        Content.text(systemPrompt ?? _defaultPrompt),
       ],
     );
 

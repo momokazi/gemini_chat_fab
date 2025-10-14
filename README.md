@@ -15,7 +15,7 @@ Add this to your app's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  gemini_chat_fab: ^1.0.0 # Use the latest version
+  gemini_chat_fab: ^1.1.0 # Use the latest version
 ```
 
 ## Usage
@@ -31,5 +31,7 @@ geminiApiKey = String.fromEnvironment('GEMINI_API_KEY');
 ```
 Then simply add
 ```
-floatingActionButton: const GeminiChatFab(apiKey: geminiApiKey)
+floatingActionButton: const GeminiChatFab(
+  apiKey: geminiApiKey, 
+  systemPrompt: "Enter whatever prompt to tailor your needs.",)
 ```
