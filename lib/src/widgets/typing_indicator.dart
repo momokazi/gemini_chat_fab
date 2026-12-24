@@ -1,7 +1,16 @@
+import 'dart:math' as math;
+
+// Apps that still use Flutter's built-in Material library are supported, so this
+// package stays on it for now. material_ui apps: see the README.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+/// Three pulsing dots shown while a reply is being written.
 class TypingIndicator extends StatefulWidget {
-  const TypingIndicator({super.key});
+  const TypingIndicator({super.key, required this.label});
+
+  /// Read by screen readers.
+  final String label;
 
   @override
   State<TypingIndicator> createState() => _TypingIndicatorState();
@@ -9,51 +18,59 @@ class TypingIndicator extends StatefulWidget {
 
 class _TypingIndicatorState extends State<TypingIndicator>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _a1;
-  late final Animation<double> _a2;
-  late final Animation<double> _a3;
+  late final _animation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  );
 
   @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 900),
-    )..repeat();
-    _a1 = CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.6));
-    _a2 = CurvedAnimation(parent: _controller, curve: const Interval(0.2, 0.8));
-    _a3 = CurvedAnimation(parent: _controller, curve: const Interval(0.4, 1.0));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _animation.stop();
+    } else if (!_animation.isAnimating) {
+      _animation.repeat();
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _animation.dispose();
     super.dispose();
   }
 
-  Widget _dot(Animation<double> a, Color c) {
-    return ScaleTransition(
-      scale: a,
-      child: Container(
-        width: 8,
-        height: 8,
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-      ),
-    );
+  /// Each dot lights up a little after the previous one, followed by a pause.
+  double _opacity(int index) {
+    final time = (_animation.value - index * 0.15) % 1.0;
+    final pulse = time < 0.6 ? math.sin(time / 0.6 * math.pi) : 0.0;
+    return 0.3 + 0.7 * pulse;
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = Theme.of(context).colorScheme.primary;
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.start,
-      children: [
-        _dot(_a1, c.withAlpha(230)), // 255 * 0.9 = 229.5 -> 230
-        _dot(_a2, c.withAlpha(179)), // 255 * 0.7 = 178.5 -> 179
-        _dot(_a3, c.withAlpha(128)), // 255 * 0.5 = 127.5 -> 128
-      ],
+    final color = Theme.of(context).colorScheme.primary;
+    return Semantics(
+      label: widget.label,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 3; i++)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 6),
+              child: AnimatedBuilder(
+                animation: _animation,
+                builder: (context, child) =>
+                    Opacity(opacity: _opacity(i), child: child),
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration:
+                      BoxDecoration(color: color, shape: BoxShape.circle),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

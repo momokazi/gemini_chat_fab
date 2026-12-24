@@ -1,0 +1,20 @@
+name: gemini_chat_fab_example
+description: Shows how to use gemini_chat_fab.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.0
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  gemini_chat_fab:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true

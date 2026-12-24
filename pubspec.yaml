@@ -1,23 +1,37 @@
 name: gemini_chat_fab
-description: A plug-and-play floating Gemini AI chat assistant for Flutter apps.
-version: 1.1.0
+description: >-
+  A drop-in floating AI chat assistant for Flutter. Add one widget and a free
+  Google AI Studio API key to get streaming, markdown-formatted Gemini chat.
+version: 2.0.0
 homepage: https://github.com/momokazi/gemini_chat_fab
 repository: https://github.com/momokazi/gemini_chat_fab
 issue_tracker: https://github.com/momokazi/gemini_chat_fab/issues
+topics:
+  - ai
+  - chat
+  - chatbot
+  - gemini
+  - widget
 
 environment:
-  sdk: '>=3.2.3 <4.0.0'
-  flutter: ">=1.17.0"
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
 
 dependencies:
   flutter:
     sdk: flutter
-  google_generative_ai: ^0.4.1 # For Gemini API
-  google_fonts: ^6.1.0 # For the theme
-  provider: ^6.1.5+1
-
+  flutter_markdown_plus: ^1.0.3
+  http: ^1.5.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^2.0.0
+  flutter_lints: ^5.0.0
+
+screenshots:
+  - description: A formatted reply in the chat.
+    path: screenshots/chat.png
+  - description: The welcome screen with suggested questions.
+    path: screenshots/welcome.png
+  - description: The chat in dark mode.
+    path: screenshots/dark.png
